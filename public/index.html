@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Todo Demo</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; }
+    input, button { padding: 8px; font-size: 14px; }
+    .todo { padding: 8px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
+    .done { text-decoration: line-through; color: #999; }
+  </style>
+</head>
+<body>
+  <h1>Todo Demo</h1>
+
+  <section id="register">
+    <h2>Register</h2>
+    <input id="username" placeholder="Username">
+    <input id="age" placeholder="Age" type="number">
+    <button onclick="register()">Register</button>
+    <div id="registerMsg"></div>
+  </section>
+
+  <section id="todos">
+    <h2>Todos</h2>
+    <input id="newTodo" placeholder="New todo">
+    <button onclick="addTodo()">Add</button>
+    <div id="todoList"></div>
+  </section>
+
+  <script>
+    async function register() {
+      const username = document.getElementById('username').value;
+      const age = parseInt(document.getElementById('age').value, 10);
+      // Client-side age check only (server does not enforce)
+      if (age < 18) {
+        document.getElementById('registerMsg').innerText = 'Must be 18+';
+        return;
+      }
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, age })
+      });
+      const data = await res.json();
+      document.getElementById('registerMsg').innerText = data.success ? 'Registered!' : data.error;
+    }
+
+    async function loadTodos() {
+      const res = await fetch('/api/todos');
+      const todos = await res.json();
+      const list = document.getElementById('todoList');
+      list.innerHTML = '';
+      todos.forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'todo' + (t.done ? ' done' : '');
+        div.innerHTML = `
+          <span>${t.text}</span>
+          <span>
+            <button onclick="toggleTodo(${t.id})">${t.done ? 'Undo' : 'Done'}</button>
+            <button onclick="deleteTodo(${t.id})">Delete</button>
+          </span>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    async function addTodo() {
+      const text = document.getElementById('newTodo').value;
+      await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+      document.getElementById('newTodo').value = '';
+      loadTodos();
+    }
+
+    async function toggleTodo(id) {
+      await fetch('/api/todos/' + id, { method: 'PATCH' });
+      loadTodos();
+    }
+
+    async function deleteTodo(id) {
+      await fetch('/api/todos/' + id, { method: 'DELETE' });
+      loadTodos();
+    }
+
+    loadTodos();
+  </script>
+</body>
+</html>

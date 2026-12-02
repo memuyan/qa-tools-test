@@ -1,0 +1,13 @@
+{
+  "name": "qa-tools-test",
+  "version": "1.0.0",
+  "description": "Demo app for AI QA tool testing",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"no tests yet\" && exit 0"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

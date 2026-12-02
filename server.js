@@ -33,7 +33,9 @@ app.post('/api/todos', (req, res) => {
   if (!text) {
     return res.status(400).json({ error: 'Text required' });
   }
-  // NOTE: no length limit enforced (bug planted)
+  if (text.length > 140) {
+    return res.status(400).json({ error: 'Text too long (max 140)' });
+  }
   const todo = { id: nextTodoId++, text, done: false };
   todos.push(todo);
   res.json(todo);
